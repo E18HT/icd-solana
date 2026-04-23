@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICD-Solana / Gate Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #0a0d10;
+      --bg-elev: #12171c;
+      --bg-input: #0f1418;
+      --line: #1e252c;
+      --line-strong: #2d3640;
+      --text: #d9dde1;
+      --text-dim: #7a838c;
+      --text-faint: #4a525a;
+      --accent: #7bdcb5;
+      --accent-dim: #3d6e5b;
+      --warn: #e5b04c;
+      --danger: #e06a5e;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --serif: "IBM Plex Serif", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.55;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(123, 220, 181, 0.035) 1px, transparent 1px);
+      background-size: 3px 3px;
+      opacity: 0.9;
+      z-index: 0;
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 56px 32px 96px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 40px;
+    }
+    .brand-mark {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 28px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+    }
+    .brand-tag {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--accent);
+      padding: 4px 10px;
+      border: 1px solid var(--accent-dim);
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede {
+      font-size: 14px;
+      color: var(--text-dim);
+      max-width: 72ch;
+      margin-bottom: 40px;
+    }
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .panel::before {
+      content: attr(data-label);
+      position: absolute;
+      top: -9px;
+      left: 20px;
+      background: var(--bg);
+      padding: 0 10px;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .field label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+    .field input, .field select {
+      background: var(--bg-input);
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 120ms ease;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    button {
+      background: var(--accent);
+      color: #0a1a14;
+      border: none;
+      padding: 11px 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    button:hover { background: #9aeac9; }
+    button:disabled { background: var(--line-strong); color: var(--text-dim); cursor: not-allowed; }
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+    }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-row { display: flex; gap: 12px; margin-top: 8px; }
+
+    .result {
+      margin-top: 24px;
+      padding: 24px 28px;
+      border: 1px solid var(--line-strong);
+      background: #0d1215;
+      display: none;
+    }
+    .result.on { display: block; }
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--text-faint);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.02);
+    }
+    .status-dot.ok { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .status-dot.fail { background: var(--danger); box-shadow: 0 0 12px var(--danger); }
+    .status-dot.warn { background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+    .status-label {
+      font-size: 18px;
+      font-family: var(--serif);
+      font-style: italic;
+      letter-spacing: -0.01em;
+    }
+    .status-reason {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .kv { display: grid; grid-template-columns: 140px 1fr; row-gap: 8px; column-gap: 20px; font-size: 12px; }
+    .kv dt { color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.12em; font-size: 10px; padding-top: 3px; }
+    .kv dd { color: var(--text); word-break: break-all; font-size: 12px; }
+    .kv dd.mono { font-variant-ligatures: none; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid var(--line-strong);
+      color: var(--text-dim);
+      border-radius: 2px;
+    }
+    .pill.lvl1 { color: var(--text); border-color: var(--line-strong); }
+    .pill.lvl2 { color: var(--warn); border-color: var(--warn); }
+    .pill.lvl3 { color: var(--accent); border-color: var(--accent); }
+
+    .footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: var(--text-faint);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer a { color: var(--text-dim); text-decoration: none; border-bottom: 1px dotted var(--text-faint); }
+    .footer a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .err-msg {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+    .err-msg.on { display: block; }
+
+    @media (max-width: 680px) {
+      .row { grid-template-columns: 1fr; }
+      .kv { grid-template-columns: 100px 1fr; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div>
+        <div class="brand-mark">icd.<span style="color: var(--accent);">solana</span></div>
+        <div class="brand-sub">Gate demo / devnet</div>
+      </div>
+      <div class="brand-tag">Reference impl.</div>
+    </div>
+
+    <h1>Verify a soulbound <em>KYC / AML</em> credential.</h1>
+    <p class="lede">
+      This page demonstrates the compliance-gating pattern: given a subject wallet and an accepted
+      issuer authority, read the on-chain credential account, validate its revocation and expiry
+      state, and enforce a minimum KYC level. All checks are off-chain and read-only against
+      Solana Devnet. A gating program performs the equivalent checks via CPI on-chain.
+    </p>
+
+    <div class="panel" data-label="Inputs">
+      <div class="field">
+        <label for="rpc">RPC endpoint</label>
+        <input id="rpc" value="https://api.devnet.solana.com" />
+      </div>
+      <div class="field">
+        <label for="programId">Program ID</label>
+        <input id="programId" value="43CUfB8XYEGWeR92hVmiw5TFP6QyCqNG9aC5mVU4Vtpb" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="subject">Subject pubkey</label>
+          <input id="subject" placeholder="Base58 pubkey" />
+        </div>
+        <div class="field">
+          <label for="issuer">Issuer authority pubkey</label>
+          <input id="issuer" placeholder="Base58 pubkey" />
+        </div>
+      </div>
+      <div class="field" style="max-width: 260px;">
+        <label for="minLevel">Minimum KYC level</label>
+        <select id="minLevel">
+          <option value="1">1 — Basic</option>
+          <option value="2" selected>2 — Enhanced</option>
+          <option value="3">3 — Institutional</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="verify">Verify credential</button>
+        <button id="reset" class="ghost">Reset</button>
+      </div>
+      <div id="err" class="err-msg"></div>
+    </div>
+
+    <div id="result" class="result" data-label="Result">
+      <div class="result-head">
+        <div id="dot" class="status-dot"></div>
+        <div id="status" class="status-label">Pending</div>
+        <div id="reason" class="status-reason"></div>
+      </div>
+      <dl class="kv" id="kv"></dl>
+    </div>
+
+    <div class="footer">
+      <div>icd.solana / Apache-2.0 / reference implementation / not audited</div>
+      <div><a href="#" id="help">what is this?</a></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Minimal, dependency-free verification.
+    // Imports @solana/web3.js via esm.sh for PublicKey + Connection.
+    import { Connection, PublicKey } from "https://esm.sh/@solana/web3.js@1.95.3";
+
+    // Borsh layout of the Credential account (after 8-byte discriminator):
+    //   subject:     Pubkey (32)
+    //   issuer:      Pubkey (32)
+    //   issued_at:   i64    ( 8)
+    //   expires_at:  i64    ( 8)
+    //   kyc_level:   u8     ( 1)
+    //   claim_hash:  [u8;32](32)
+    //   revoked:     bool   ( 1)
+    //   revoked_at:  i64    ( 8)
+    //   bump:        u8     ( 1)
+    const CREDENTIAL_SIZE = 8 + 32 + 32 + 8 + 8 + 1 + 32 + 1 + 8 + 1; // = 131
+
+    function readI64LE(buf, off) {
+      // Read signed 64-bit little-endian as BigInt -> Number (safe for our timestamps).
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      return Number(dv.getBigInt64(off, true));
+    }
+
+    function bytesToHex(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i++) {
+        s += bytes[i].toString(16).padStart(2, "0");
+      }
+      return s;
+    }
+
+    function decodeCredential(data) {
+      if (data.length < CREDENTIAL_SIZE) return null;
+      let o = 8; // skip discriminator
+      const subject = new PublicKey(data.slice(o, o + 32)); o += 32;
+      const issuer  = new PublicKey(data.slice(o, o + 32)); o += 32;
+      const issuedAt  = readI64LE(data, o); o += 8;
+      const expiresAt = readI64LE(data, o); o += 8;
+      const kycLevel  = data[o]; o += 1;
+      const claimHash = bytesToHex(data.slice(o, o + 32)); o += 32;
+      const revoked   = data[o] === 1; o += 1;
+      const revokedAt = readI64LE(data, o); o += 8;
+      return { subject, issuer, issuedAt, expiresAt, kycLevel, claimHash, revoked, revokedAt };
+    }
+
+    function kycLabel(n) {
+      return n === 1 ? "Basic" : n === 2 ? "Enhanced" : n === 3 ? "Institutional" : `L${n}`;
+    }
+
+    function deriveCredentialPda(programId, subject, issuer) {
+      const seeds = [
+        new TextEncoder().encode("credential"),
+        subject.toBytes(),
+        issuer.toBytes(),
+      ];
+      return PublicKey.findProgramAddressSync(seeds, programId);
+    }
+
+    function fmtTs(t) {
+      if (t === 0) return "never";
+      return new Date(t * 1000).toISOString().replace("T", " ").replace(".000Z", "Z");
+    }
+
+    function show(err) {
+      const el = document.getElementById("err");
+      if (err) {
+        el.textContent = err;
+        el.classList.add("on");
+      } else {
+        el.classList.remove("on");
+      }
+    }
+
+    async function verify() {
+      show(null);
+      const rpc = document.getElementById("rpc").value.trim();
+      const programIdStr = document.getElementById("programId").value.trim();
+      const subjectStr = document.getElementById("subject").value.trim();
+      const issuerStr = document.getElementById("issuer").value.trim();
+      const minLevel = parseInt(document.getElementById("minLevel").value, 10);
+
+      if (!subjectStr || !issuerStr) {
+        show("Subject and issuer pubkeys are required.");
+        return;
+      }
+
+      let programId, subject, issuer;
+      try {
+        programId = new PublicKey(programIdStr);
+        subject = new PublicKey(subjectStr);
+        issuer = new PublicKey(issuerStr);
+      } catch (e) {
+        show("Invalid pubkey: " + e.message);
+        return;
+      }
+
+      const conn = new Connection(rpc, "confirmed");
+      const [pda] = deriveCredentialPda(programId, subject, issuer);
+
+      let info;
+      try {
+        info = await conn.getAccountInfo(pda);
+      } catch (e) {
+        show("RPC error: " + e.message);
+        return;
+      }
+
+      const resultBox = document.getElementById("result");
+      resultBox.classList.add("on");
+      const dot = document.getElementById("dot");
+      const status = document.getElementById("status");
+      const reason = document.getElementById("reason");
+      const kv = document.getElementById("kv");
+
+      dot.className = "status-dot";
+      kv.innerHTML = "";
+
+      if (!info) {
+        dot.classList.add("fail");
+        status.textContent = "No credential";
+        reason.textContent = "Account does not exist on Devnet.";
+        kv.innerHTML = `
+          <dt>PDA</dt><dd class="mono">${pda.toBase58()}</dd>
+        `;
+        return;
+      }
+
+      const c = decodeCredential(info.data);
+      if (!c) {
+        dot.classList.add("fail");
+        status.textContent = "Malformed";
+        reason.textContent = "Account exists but could not be decoded.";
+        return;
+      }
+
+      const now = Math.floor(Date.now() / 1000);
+      let ok = true;
+      let why = "Valid";
+      if (c.revoked) { ok = false; why = `Revoked ${fmtTs(c.revokedAt)}`; }
+      else if (c.expiresAt !== 0 && c.expiresAt <= now) { ok = false; why = `Expired ${fmtTs(c.expiresAt)}`; }
+      else if (c.kycLevel < minLevel) { ok = false; why = `Level ${c.kycLevel} < required ${minLevel}`; }
+
+      dot.classList.add(ok ? "ok" : "fail");
+      status.textContent = ok ? "Access granted" : "Access denied";
+      reason.textContent = why;
+
+      kv.innerHTML = `
+        <dt>PDA</dt><dd class="mono">${pda.toBase58()}</dd>
+        <dt>Subject</dt><dd class="mono">${c.subject.toBase58()}</dd>
+        <dt>Issuer</dt><dd class="mono">${c.issuer.toBase58()}</dd>
+        <dt>KYC level</dt><dd><span class="pill lvl${c.kycLevel}">${c.kycLevel} — ${kycLabel(c.kycLevel)}</span></dd>
+        <dt>Issued</dt><dd>${fmtTs(c.issuedAt)}</dd>
+        <dt>Expires</dt><dd>${fmtTs(c.expiresAt)}</dd>
+        <dt>Revoked</dt><dd>${c.revoked ? "yes — " + fmtTs(c.revokedAt) : "no"}</dd>
+        <dt>Claim hash</dt><dd class="mono" style="font-size:10.5px;">${c.claimHash}</dd>
+      `;
+    }
+
+    document.getElementById("verify").addEventListener("click", verify);
+    document.getElementById("reset").addEventListener("click", () => {
+      document.getElementById("subject").value = "";
+      document.getElementById("issuer").value = "";
+      document.getElementById("result").classList.remove("on");
+      show(null);
+    });
+    document.getElementById("help").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(
+        "This page reads a soulbound credential from Solana Devnet and " +
+        "enforces the same rules a gating program would via CPI: account " +
+        "exists, not revoked, not expired, KYC level meets the minimum, " +
+        "issuer is accepted. Run the TS scripts in /scripts to mint test " +
+        "credentials, then paste the subject and issuer pubkeys here."
+      );
+    });
+  </script>
+</body>
+</html>

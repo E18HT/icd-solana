@@ -1,0 +1,32 @@
+{
+  "name": "icd-solana-demo",
+  "version": "0.1.0",
+  "description": "ICD-Solana demo: soulbound KYC/AML credential primitive for Solana",
+  "license": "Apache-2.0",
+  "scripts": {
+    "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
+    "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check",
+    "test": "anchor test",
+    "initialize": "ts-node scripts/initialize.ts",
+    "register-issuer": "ts-node scripts/register-issuer.ts",
+    "issue": "ts-node scripts/issue.ts",
+    "verify": "ts-node scripts/verify.ts",
+    "revoke": "ts-node scripts/revoke.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/web3.js": "^1.95.0"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.5",
+    "@types/chai": "^4.3.16",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.12.0",
+    "chai": "^4.4.1",
+    "mocha": "^10.4.0",
+    "prettier": "^3.2.5",
+    "ts-mocha": "^10.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}

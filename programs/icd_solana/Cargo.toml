@@ -1,0 +1,21 @@
+[package]
+name = "icd_solana"
+version = "0.1.0"
+description = "ICD-Solana: Open-source soulbound KYC/AML credential primitive for Solana"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "icd_solana"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.31.1"
